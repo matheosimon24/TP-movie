@@ -4,7 +4,7 @@ import { MovieRepository } from "./Infrastructure/MovieRepository.js";
 import { ScreeningRepository } from "./Infrastructure/ScreeningRepository.js";
 import { router } from "./router.js";
 
-const PORT = Number(process.env.PORT ?? 3000);
+const PORT = Number(process.env.PORT ?? 3001);
 
 const movies = new MovieRepository(pool);
 const screenings = new ScreeningRepository(pool);
