@@ -1,6 +1,8 @@
-import type { Pool } from "pg";
+import { eq } from "drizzle-orm";
 
 import type { Screening } from "../Domain/Screening.js";
+import { db } from "./drizzle.js";
+import { rooms, screenings } from "./schema.js";
 
 type ScreeningRow = {
   id: number;
@@ -13,30 +15,27 @@ type ScreeningRow = {
 };
 
 export class ScreeningRepository {
-  public constructor(private readonly pool: Pool) {}
-
   public async listByMovieId(movieId: number): Promise<Screening[]> {
-    const resultat = await this.pool.query<ScreeningRow>(
-      `select
-        s.id,
-        s.movie_id as "movieId",
-        s.start_time::text as "startTime",
-        s.price::float8 as "price",
-        r.id as "roomId",
-        r.name as "roomName",
-        r.capacity as "roomCapacity"
-      from screenings s
-      join rooms r on r.id = s.room_id
-      where s.movie_id = $1
-      order by s.start_time asc;`,
-      [movieId]
-    );
+    const rows: ScreeningRow[] = await db
+      .select({
+        id: screenings.id,
+        movieId: screenings.movieId,
+        startTime: screenings.startTime,
+        price: screenings.price,
+        roomId: rooms.id,
+        roomName: rooms.name,
+        roomCapacity: rooms.capacity,
+      })
+      .from(screenings)
+      .innerJoin(rooms, eq(screenings.roomId, rooms.id))
+      .where(eq(screenings.movieId, movieId))
+      .orderBy(screenings.startTime);
 
-    return resultat.rows.map((ligne) => ({
+    return rows.map((ligne) => ({
       id: ligne.id,
       movieId: ligne.movieId,
       startTime: ligne.startTime,
-      price: ligne.price,
+      price: Number(ligne.price),
       room: {
         id: ligne.roomId,
         name: ligne.roomName,

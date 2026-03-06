@@ -6,8 +6,8 @@ import { router } from "./router.js";
 
 const PORT = Number(process.env.PORT ?? 3001);
 
-const movies = new MovieRepository(pool);
-const screenings = new ScreeningRepository(pool);
+const movies = new MovieRepository();
+const screenings = new ScreeningRepository();
 const deps = { pool, movies, screenings };
 
 const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
